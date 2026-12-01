@@ -1,8 +1,13 @@
 # srdtube
 
-Two small YouTube tools on one page: search videos by keyword and upload-date
-range, or load a playlist — then sort the results by length, upload date,
-views, likes or comments.
+Comparing YouTube videos on a topic by length, views or likes usually means
+opening them one by one. srdtube searches videos by keyword and upload-date
+range, or loads a whole playlist, and lets you sort the results by length,
+upload date, views, likes or comments. It runs entirely in the browser: a
+Next.js 16 static export with no server, calling the YouTube Data API directly.
+A search costs 100 of the 10,000 daily quota units, so results load on demand
+with "Load 50 more" instead of in a loop, and users can paste their own API
+key, which is stored only in their own browser.
 
 **Live:** https://sojibrd.github.io/srdtube/
 
