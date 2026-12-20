@@ -6,11 +6,25 @@
  * subscribers, views or likes, so "at least 1M" always means "of these rows".
  */
 
-/** The slider's stops. 0 means no limit. */
-export const LIMITS = [0, 1_000_000, 2_000_000, 3_000_000];
+const MILLION = 1_000_000;
+const BILLION = 1_000_000_000;
 
-export const formatLimit = (limit: number) =>
-  limit === 0 ? "Any" : `${limit / 1_000_000}M`;
+const oneToTen = (unit: number) =>
+  Array.from({ length: 10 }, (_, index) => (index + 1) * unit);
+
+/** The slider's stops: Any, then 1M to 10M. 0 means no limit. */
+export const LIMITS = [0, ...oneToTen(MILLION)];
+
+/**
+ * Views go on to 1B–10B. Subscribers and likes do not: no channel and no
+ * video is anywhere near a billion, so those stops could only empty the table.
+ */
+export const VIEW_LIMITS = [...LIMITS, ...oneToTen(BILLION)];
+
+export function formatLimit(limit: number): string {
+  if (limit === 0) return "Any";
+  return limit >= BILLION ? `${limit / BILLION}B` : `${limit / MILLION}M`;
+}
 
 /**
  * Does a count reach the limit? A hidden count is unknown, so it passes only

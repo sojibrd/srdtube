@@ -8,7 +8,7 @@ import LimitSlider from "./LimitSlider";
 import ResultsPanel from "./ResultsPanel";
 import TopicPicker from "./TopicPicker";
 import { VIDEO_COLUMNS, videoKey } from "./videoColumns";
-import { reaches, uniqueBy } from "../lib/limits";
+import { reaches, uniqueBy, VIEW_LIMITS } from "../lib/limits";
 import type { Topic } from "../lib/topics";
 import { useApiKey } from "../lib/useApiKey";
 import { useChannelVideos } from "../lib/useChannelVideos";
@@ -151,6 +151,7 @@ export default function CategoriesView() {
                     <LimitSlider
                       label="Views"
                       value={minViews}
+                      limits={VIEW_LIMITS}
                       onChange={setMinViews}
                     />
                     <LimitSlider

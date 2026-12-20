@@ -553,16 +553,21 @@ body {
     outline-offset: 2px;
   }
 
-  /* Each mark is as wide as the thumb, so it sits under the stop it names. */
+  /* Each mark is as wide as the thumb, so it sits under the stop it names.
+     The row takes the slider's width and never sets it: twenty-one marks add
+     up to more than a small phone has. */
   .slider-scale {
+    contain: inline-size;
     display: flex;
     justify-content: space-between;
+    letter-spacing: var(--t-slider-scale-tracking);
   }
 
   .slider-scale > * {
     display: flex;
     justify-content: center;
     width: var(--t-slider-thumb-width);
+    min-width: 0;
     white-space: nowrap;
   }
 
