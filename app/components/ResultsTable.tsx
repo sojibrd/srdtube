@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 
 /**
- * The printout. Both tools render this; only the column list differs.
+ * The printout. Every tool renders this; only the column list differs.
  *
  * A column separates what is SHOWN from what is SORTED: `cell` returns what
  * the eye reads, `sortValue` returns the number or string the comparison runs

@@ -7,9 +7,9 @@
  *
  * Cost discipline — the whole reason this file exists rather than a fetch per
  * component. `search.list` costs 100 quota units per call against a default
- * daily budget of 10,000; `videos.list` costs 1 and accepts up to 50 ids at
- * once. So details are always fetched in ONE batched call per page of
- * results, never per video.
+ * daily budget of 10,000; `videos.list` and `channels.list` cost 1 each and
+ * accept up to 50 ids at once. So details are always fetched in ONE batched
+ * call per page of results, never per video or per channel.
  */
 
 import { parseDurationSeconds, toCount } from "./format";
@@ -25,6 +25,7 @@ export const PAGE_SIZE = 50;
 export type VideoRow = {
   videoId: string;
   title: string;
+  channelId: string;
   channelTitle: string;
   publishedAt: string;
   durationSeconds: number;
@@ -32,6 +33,21 @@ export type VideoRow = {
   likes: number | null;
   comments: number | null;
 };
+
+export type ChannelRow = {
+  channelId: string;
+  title: string;
+  /** `null` when the channel hides it. Google rounds it to 3 figures. */
+  subscribers: number | null;
+  /** Every view on every video, since the channel opened. */
+  views: number | null;
+  videoCount: number | null;
+  /** The playlist YouTube keeps of everything the channel uploaded. */
+  uploadsPlaylistId: string | null;
+};
+
+/** A video found through a topic, carrying the channel behind it. */
+export type TopicRow = VideoRow & { channel: ChannelRow | null };
 
 export type Page<T> = {
   items: T[];
@@ -79,7 +95,7 @@ async function get<T>(
 /* --- Raw response shapes (only the fields we read) ---------------------- */
 
 type SearchResponse = {
-  items: { id: { videoId?: string } }[];
+  items: { id: { videoId?: string; channelId?: string } }[];
   nextPageToken?: string;
   pageInfo?: { totalResults?: number };
 };
@@ -93,12 +109,32 @@ type PlaylistItemsResponse = {
 type VideosResponse = {
   items: {
     id: string;
-    snippet: { title: string; channelTitle: string; publishedAt: string };
+    snippet: {
+      title: string;
+      channelId: string;
+      channelTitle: string;
+      publishedAt: string;
+    };
     contentDetails: { duration: string };
     statistics: {
       viewCount?: string;
       likeCount?: string;
       commentCount?: string;
+    };
+  }[];
+};
+
+type ChannelsResponse = {
+  /** Absent, not empty, when none of the ids match. */
+  items?: {
+    id: string;
+    snippet: { title: string };
+    contentDetails?: { relatedPlaylists?: { uploads?: string } };
+    statistics?: {
+      viewCount?: string;
+      subscriberCount?: string;
+      hiddenSubscriberCount?: boolean;
+      videoCount?: string;
     };
   }[];
 };
@@ -124,6 +160,7 @@ async function fetchVideoDetails(
     byId.set(item.id, {
       videoId: item.id,
       title: item.snippet.title,
+      channelId: item.snippet.channelId,
       channelTitle: item.snippet.channelTitle,
       publishedAt: item.snippet.publishedAt,
       durationSeconds: parseDurationSeconds(item.contentDetails?.duration),
@@ -136,6 +173,37 @@ async function fetchVideoDetails(
   // Preserve the order the caller asked for; `videos.list` does not promise it,
   // and for a playlist the order IS the data.
   return ids.map((id) => byId.get(id)).filter((row): row is VideoRow => !!row);
+}
+
+/** The same job for channels: up to 50 ids in, rows out, 1 quota unit. */
+async function fetchChannelDetails(
+  ids: string[],
+  apiKey: string
+): Promise<ChannelRow[]> {
+  if (ids.length === 0) return [];
+
+  const data = await get<ChannelsResponse>("channels", {
+    part: "snippet,statistics,contentDetails",
+    id: ids.join(","),
+    maxResults: String(PAGE_SIZE),
+    key: apiKey,
+  });
+
+  const byId = new Map<string, ChannelRow>();
+  for (const item of data.items ?? []) {
+    byId.set(item.id, {
+      channelId: item.id,
+      title: item.snippet.title,
+      subscribers: item.statistics?.hiddenSubscriberCount
+        ? null
+        : toCount(item.statistics?.subscriberCount),
+      views: toCount(item.statistics?.viewCount),
+      videoCount: toCount(item.statistics?.videoCount),
+      uploadsPlaylistId: item.contentDetails?.relatedPlaylists?.uploads ?? null,
+    });
+  }
+
+  return ids.map((id) => byId.get(id)).filter((row): row is ChannelRow => !!row);
 }
 
 /**
@@ -190,6 +258,111 @@ export async function searchVideos({
 
   return {
     items: await fetchVideoDetails(ids, apiKey),
+    nextPageToken: data.nextPageToken ?? null,
+    totalResults: data.pageInfo?.totalResults ?? 0,
+  };
+}
+
+/**
+ * Channels whose name or description matches a keyword.
+ *
+ * No `order` is offered: for channels the API accepts `viewCount` but does
+ * not honour it — a test returned 20-subscriber and 800k-subscriber channels
+ * side by side. Relevance is the only order that means something here.
+ */
+export async function searchChannels({
+  query,
+  apiKey,
+  pageToken,
+}: {
+  query: string;
+  apiKey: string;
+  pageToken?: string;
+}): Promise<Page<ChannelRow>> {
+  const data = await get<SearchResponse>("search", {
+    part: "snippet",
+    type: "channel",
+    q: query,
+    maxResults: String(PAGE_SIZE),
+    key: apiKey,
+    pageToken,
+  });
+
+  const ids = data.items
+    .map((item) => item.id?.channelId)
+    .filter((id): id is string => !!id);
+
+  return {
+    items: await fetchChannelDetails(ids, apiKey),
+    nextPageToken: data.nextPageToken ?? null,
+    totalResults: data.pageInfo?.totalResults ?? 0,
+  };
+}
+
+/**
+ * Pages already paid for, kept until the site is reloaded. Browsing topics is
+ * clicking back and forth, and each click would otherwise cost 102 units
+ * again. Promises are stored, so a double click shares one request.
+ */
+const topicPages = new Map<string, Promise<Page<TopicRow>>>();
+
+/**
+ * A topic's most viewed videos, each with its channel.
+ *
+ * The channels come from the videos on purpose. Searching a topic for
+ * channels directly returns them in no useful order — 0 of 10 had a million
+ * subscribers, against 26 of 37 found this way — and one search then fills
+ * both the channel list and the video list.
+ */
+export function fetchTopicPage({
+  topicId,
+  apiKey,
+  pageToken,
+}: {
+  topicId: string;
+  apiKey: string;
+  pageToken?: string;
+}): Promise<Page<TopicRow>> {
+  const cacheKey = `${topicId}|${pageToken ?? ""}`;
+  const cached = topicPages.get(cacheKey);
+  if (cached) return cached;
+
+  const request = requestTopicPage(topicId, apiKey, pageToken);
+  topicPages.set(cacheKey, request);
+  // A failure is not a page: forget it, so the next click asks again.
+  request.catch(() => topicPages.delete(cacheKey));
+  return request;
+}
+
+async function requestTopicPage(
+  topicId: string,
+  apiKey: string,
+  pageToken?: string
+): Promise<Page<TopicRow>> {
+  const data = await get<SearchResponse>("search", {
+    part: "snippet",
+    type: "video",
+    topicId,
+    order: "viewCount",
+    maxResults: String(PAGE_SIZE),
+    key: apiKey,
+    pageToken,
+  });
+
+  const videoIds = data.items
+    .map((item) => item.id?.videoId)
+    .filter((id): id is string => !!id);
+  const videos = await fetchVideoDetails(videoIds, apiKey);
+
+  const channelIds = [...new Set(videos.map((video) => video.channelId))];
+  const channels = await fetchChannelDetails(channelIds, apiKey);
+  const byId = new Map(channels.map((channel) => [channel.channelId, channel]));
+
+  return {
+    items: videos.map((video) => ({
+      ...video,
+      channel: byId.get(video.channelId) ?? null,
+    })),
     nextPageToken: data.nextPageToken ?? null,
     totalResults: data.pageInfo?.totalResults ?? 0,
   };

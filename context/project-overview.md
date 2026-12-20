@@ -2,14 +2,16 @@
 
 ## কী
 
-দুটো ছোট YouTube টুল, একটাই স্ট্যাটিক সাইটে:
+চারটা ছোট YouTube টুল, একটাই স্ট্যাটিক সাইটে:
 
 | রুট | টুল | ইনপুট |
 |---|---|---|
 | `/` | Video Search | keyword + upload date range |
 | `/playlist` | Playlist | playlist URL বা bare id |
+| `/channels` | Channels | keyword; subscriber limit |
+| `/categories` | Categories | category বা sub category-তে ক্লিক; subscriber, view আর like limit |
 
-দুটোরই আউটপুট একই জিনিস — একটা **sortable results table**। এটাই অ্যাপের
+সবগুলোর আউটপুট একই জিনিস — একটা **sortable results table**। এটাই অ্যাপের
 মূল কাজ: YouTube যে ক্রমে দেয় সেটা নয়, ইউজার যে কলামে চায় সেই ক্রমে সাজানো।
 
 **লাইভ:** https://sojibrd.github.io/srdtube/
@@ -26,6 +28,8 @@ app/
   layout.tsx            হেডার + NavTabs; ফন্ট শেলফ এখানেই
   page.tsx              → SearchView
   playlist/page.tsx     → PlaylistView
+  channels/page.tsx     → ChannelsView
+  categories/page.tsx   → CategoriesView
   not-found.tsx         থিমে আঁকা 404 (না থাকলে Next সাদা পেজ দেয়)
   globals.css           theme contract — role class
   themes/
@@ -34,13 +38,17 @@ app/
     youtube.ts          API client — একমাত্র জায়গা যেখানে fetch হয়
     format.ts           duration/count/date ফরম্যাট, playlist id extract
     useApiKey.ts        localStorage-এ key (useSyncExternalStore)
-    useResults.ts       paged results state — দুই টুলেই এক
+    useResults.ts       paged results state — সব টুলেই এক
+    useChannelVideos.ts বাছা channel আর তার upload করা ভিডিও
+    topics.ts           ৭টা category, ৫৫টা sub category আর তাদের id
+    limits.ts           Any / 1M / 2M / 3M আর filter-এর নিয়ম
   components/
     NavTabs, ApiKeyField, ResultsPanel, ResultsTable, videoColumns
-    SearchView, PlaylistView
+    SearchView, PlaylistView, ChannelsView, CategoriesView
+    channelColumns, ChannelVideos, TopicPicker, LimitSlider
 ```
 
-**server component:** `layout.tsx`, `page.tsx`, `playlist/page.tsx` — শুধু
+**server component:** `layout.tsx` আর চারটা `page.tsx` — শুধু
 metadata আর wiring। বাকি সব `"use client"`, কারণ static export-এ কোনো server
 নেই; প্রতিটা API কল ব্রাউজার থেকেই যায়।
 
@@ -59,7 +67,15 @@ metadata আর wiring। বাকি সব `"use client"`, কারণ stati
    `relevance` / `viewCount` / `rating` / `date` — **`likeCount` নেই**
    (400 দেয়)। তাই `likes ÷ views` জাতীয় কোনো অনুপাতে সার্ভার সাজাতে পারে
    না; Engagement কলাম শুধু যতগুলো লোড হয়েছে ততগুলোর উপর কাজ করে।
-6. **Theme contract** — `context/ui-tokens.md` দেখুন। কম্পোনেন্টে কোনো
+6. **Category-র channel আসে ভিডিও থেকে।** topic-এর সবচেয়ে বেশি দেখা ৫০টা
+   ভিডিও, তারপর তাদের channel। `type=channel`-এ `order=viewCount` কাজ করে না:
+   Food-এ সরাসরি খুঁজে ১০টার ০টা ছিল ১M+ subscriber-এর, ভিডিও থেকে ৩৭টার ২৬টা
+   (২০২৬-১২-২০)। একই search তাই দুটো তালিকাই ভরে, খরচ ১০২ unit।
+7. **Limit শুধু লোড হওয়া সারির উপর।** API-তে subscriber, view বা like-এর কোনো
+   filter নেই। কিছু না মিললেও পরের পেজ নিজে থেকে আসে না (৩ নম্বর নিয়ম)।
+8. **খোলা topic মনে থাকে** page reload পর্যন্ত (`topicPages`, `lib/youtube.ts`)।
+   ব্যর্থ অনুরোধ মনে রাখা হয় না।
+9. **Theme contract** — `context/ui-tokens.md` দেখুন। কম্পোনেন্টে কোনো
    ভিজ্যুয়াল ক্লাস নয়।
 
 ## basePath

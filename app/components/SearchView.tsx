@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import ApiKeyField from "./ApiKeyField";
 import ResultsPanel from "./ResultsPanel";
-import { VIDEO_COLUMNS } from "./videoColumns";
+import { VIDEO_COLUMNS, videoKey } from "./videoColumns";
 import { useApiKey } from "../lib/useApiKey";
 import { useResults } from "../lib/useResults";
 import {
@@ -152,6 +152,7 @@ export default function SearchView() {
       <ResultsPanel
         columns={VIDEO_COLUMNS}
         rows={results.rows}
+        rowKey={videoKey}
         status={results.status}
         error={results.error}
         totalResults={results.totalResults}

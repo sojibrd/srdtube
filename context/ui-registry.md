@@ -11,7 +11,7 @@ Video Search; আলাদা ল্যান্ডিং পেজ নেই।
 
 ## `NavTabs` — `app/components/NavTabs.tsx`
 
-দুই টুলের মাঝে সুইচ। `usePathname()` দিয়ে কোনটা নির্বাচিত ঠিক করে,
+চার টুলের মাঝে সুইচ। `usePathname()` দিয়ে কোনটা নির্বাচিত ঠিক করে,
 `aria-selected` বসায়। `trailingSlash: true` চালু, তাই তুলনার আগে দুই পাশের
 স্ল্যাশ ছেঁটে নেওয়া হয়। **নতুন টুল যোগ করলে `TABS` অ্যারেতে একটা সারি।**
 
@@ -54,12 +54,36 @@ Playlist-এ কিছু নয় (playlist-এর নিজের ক্র�
 ## `ResultsPanel` — `app/components/ResultsPanel.tsx`
 
 ফর্মের নিচের পুরো অংশ: error callout / "Fetching…" / count line + টেবিল +
-"Load 50 more"। দুই ভিউ এটাই ব্যবহার করে, তাই লোডিং-এরর-খালি অবস্থার
-চেহারা এক জায়গায়।
+"Load 50 more"। সব ভিউ এটাই ব্যবহার করে, তাই লোডিং-এরর-খালি অবস্থার
+চেহারা এক জায়গায়। Generic: ভিডিও বা channel দুটোর সারিই নেয়, `rowKey` দিতে
+হয়। filter থাকলে `loadedCount`-ও দিন (filter-এর আগে কয়টা ছিল) — তখন লেখা হয়
+"13 of 50 loaded", আর কিছু না মিললে "None of the 50 loaded reach this limit."
 
-## `SearchView` / `PlaylistView` — `app/components/`
+## `LimitSlider` — `app/components/LimitSlider.tsx`
 
-প্রতিটা টুলের ফর্ম + wiring। দুটোরই আকার এক:
+কমপক্ষে কত, চার ধাপের range slider: Any · 1M · 2M · 3M। ধাপগুলো
+`lib/limits.ts`-এর `LIMITS`-এ। subscriber, view আর like তিন জায়গাতেই এটা।
+role class `.slider` আর `.slider-scale`।
+
+## `channelColumns(onPick)` — `app/components/channelColumns.tsx`
+
+`ChannelRow`-এর কলাম: নাম, Subscribers, Total views, Videos, YouTube link।
+নামটা একটা button (`button.t-link`) — channel বাছে; YouTube-এ যাওয়ার link আলাদা
+কলামে।
+
+## `ChannelVideos` — `app/components/ChannelVideos.tsx`
+
+বাছা channel-এর ভিডিওর টেবিল আর "Back to channels"। তালিকাটা `hidden` থাকে,
+মোছা হয় না, তাই ফিরলে limit আর sort আগের মতোই।
+
+## `TopicPicker` — `app/components/TopicPicker.tsx`
+
+৭টা category, প্রতিটার পাশে তার sub category। সব `.row` button, বাছাটায়
+`aria-current="true"`।
+
+## `SearchView` / `PlaylistView` / `ChannelsView` / `CategoriesView` — `app/components/`
+
+প্রতিটা টুলের ফর্ম + wiring। আকার এক:
 `useApiKey()` → ফর্ম state → `useResults(fetchPage)` → `ResultsPanel`।
 সাবমিটের সময় মানগুলো একটা `useRef`-এ জমা হয়, যাতে সার্চের পর ফর্মে টাইপ
 করলে "Load more" আগের প্রশ্নটাই চালিয়ে যায়।
@@ -69,6 +93,7 @@ Playlist-এ কিছু নয় (playlist-এর নিজের ক্র�
 | হুক | কাজ |
 |---|---|
 | `useApiKey()` — `app/lib/useApiKey.ts` | `localStorage`-এ key, `useSyncExternalStore` দিয়ে (hydration-safe, cross-tab)। দেয় `apiKey`, `setApiKey`, `effectiveKey`, `usingFallback`। |
+| `useChannelVideos(apiKey)` — `app/lib/useChannelVideos.ts` | বাছা channel আর তার upload করা ভিডিও: `channel`, `results`, `pick`, `clear`। |
 | `useResults(fetchPage)` — `app/lib/useResults.ts` | paged results: `rows`, `status`, `error`, `hasMore`, `load`, `loadMore`, `reset`। পুরনো in-flight রিকোয়েস্ট নতুনটাকে চাপা দিতে পারে না (runId)। |
 
 ## `not-found` — `app/not-found.tsx`

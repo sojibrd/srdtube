@@ -100,3 +100,6 @@ export function extractPlaylistId(input: string): string | null {
 
 export const videoUrl = (videoId: string) =>
   `https://www.youtube.com/watch?v=${videoId}`;
+
+export const channelUrl = (channelId: string) =>
+  `https://www.youtube.com/channel/${channelId}`;

@@ -203,6 +203,22 @@
   /* The browser's calendar glyph ships black; drag it up to readout ink. */
   --t-input-picker-filter: invert(0.78) sepia(0.24) saturate(0.6);
 
+  /* --- Slider: a fader riding in a recessed slot ------------------------ */
+  --t-slider-track-size: 6px;
+  --t-slider-track-bg: var(--well);
+  --t-slider-track-border: var(--bezel-strong);
+  --t-slider-track-border-width: 1px;
+  --t-slider-track-radius: 3px;
+  --t-slider-track-shadow: var(--well-shadow);
+  --t-slider-thumb-width: 14px;
+  --t-slider-thumb-height: 22px;
+  --t-slider-thumb-bg: var(--amber);
+  --t-slider-thumb-bg-hover: #ffc248;
+  --t-slider-thumb-border: var(--amber-dim);
+  --t-slider-thumb-border-width: 1px;
+  --t-slider-thumb-radius: 3px;
+  --t-slider-thumb-shadow: var(--key-shadow);
+
   /* --- Brand ------------------------------------------------------------ */
   /* Engraved chassis lettering does not light up when touched; it dims. */
   --t-brand-hover-opacity: 0.72;

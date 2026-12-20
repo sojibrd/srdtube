@@ -483,6 +483,89 @@ body {
     cursor: pointer;
   }
 
+  /* --- Slider: a value picked from a few fixed stops -------------------- */
+
+  /* The two engines name the same two parts differently, and a selector list
+     with an unknown part is dropped whole — so each rule is written twice. */
+  .slider {
+    appearance: none;
+    width: 100%;
+    height: var(--t-slider-thumb-height);
+    margin: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .slider::-webkit-slider-runnable-track {
+    box-sizing: border-box;
+    height: var(--t-slider-track-size);
+    background-color: var(--t-slider-track-bg);
+    border: var(--t-slider-track-border-width) solid var(--t-slider-track-border);
+    border-radius: var(--t-slider-track-radius);
+    box-shadow: var(--t-slider-track-shadow);
+  }
+
+  .slider::-moz-range-track {
+    box-sizing: border-box;
+    height: var(--t-slider-track-size);
+    background-color: var(--t-slider-track-bg);
+    border: var(--t-slider-track-border-width) solid var(--t-slider-track-border);
+    border-radius: var(--t-slider-track-radius);
+    box-shadow: var(--t-slider-track-shadow);
+  }
+
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    box-sizing: border-box;
+    width: var(--t-slider-thumb-width);
+    height: var(--t-slider-thumb-height);
+    /* WebKit hangs the thumb from the track's top edge; centre it. */
+    margin-top: calc(
+      (var(--t-slider-track-size) - var(--t-slider-thumb-height)) / 2 -
+        var(--t-slider-track-border-width)
+    );
+    background-color: var(--t-slider-thumb-bg);
+    border: var(--t-slider-thumb-border-width) solid var(--t-slider-thumb-border);
+    border-radius: var(--t-slider-thumb-radius);
+    box-shadow: var(--t-slider-thumb-shadow);
+  }
+
+  .slider::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--t-slider-thumb-width);
+    height: var(--t-slider-thumb-height);
+    background-color: var(--t-slider-thumb-bg);
+    border: var(--t-slider-thumb-border-width) solid var(--t-slider-thumb-border);
+    border-radius: var(--t-slider-thumb-radius);
+    box-shadow: var(--t-slider-thumb-shadow);
+  }
+
+  .slider:hover::-webkit-slider-thumb {
+    background-color: var(--t-slider-thumb-bg-hover);
+  }
+
+  .slider:hover::-moz-range-thumb {
+    background-color: var(--t-slider-thumb-bg-hover);
+  }
+
+  .slider:focus-visible {
+    outline: 2px solid var(--t-accent);
+    outline-offset: 2px;
+  }
+
+  /* Each mark is as wide as the thumb, so it sits under the stop it names. */
+  .slider-scale {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .slider-scale > * {
+    display: flex;
+    justify-content: center;
+    width: var(--t-slider-thumb-width);
+    white-space: nowrap;
+  }
+
   /* --- Brand: the wordmark, which is also the way home ------------------ */
 
   .brand {
@@ -510,6 +593,12 @@ body {
     color: var(--t-link-fg-hover);
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+
+  /* A name that opens something on this page is a button, read as a link. */
+  button.t-link {
+    text-align: left;
+    cursor: pointer;
   }
 
   .t-link:focus-visible {
@@ -563,6 +652,7 @@ body {
     text-align: right;
     font-family: var(--t-font-mono);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   /* --- Sort head: the clickable part of a column header ---------------- */

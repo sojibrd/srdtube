@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     template: "%s — srdtube",
   },
   description:
-    "Search YouTube by keyword and date range, or load a playlist, and sort the results by length, upload date, views, likes or comments.",
+    "Search YouTube videos and channels, browse them by category, or load a playlist, then sort by views, likes, length or subscribers.",
 };
 
 export default function RootLayout({

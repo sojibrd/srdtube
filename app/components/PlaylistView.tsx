@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import ApiKeyField from "./ApiKeyField";
 import ResultsPanel from "./ResultsPanel";
-import { PLAYLIST_COLUMNS } from "./videoColumns";
+import { PLAYLIST_COLUMNS, videoKey } from "./videoColumns";
 import { extractPlaylistId } from "../lib/format";
 import { useApiKey } from "../lib/useApiKey";
 import { useResults } from "../lib/useResults";
@@ -82,6 +82,7 @@ export default function PlaylistView() {
       <ResultsPanel
         columns={PLAYLIST_COLUMNS}
         rows={results.rows}
+        rowKey={videoKey}
         status={results.status}
         error={results.error}
         totalResults={results.totalResults}

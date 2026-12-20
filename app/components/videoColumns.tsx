@@ -11,8 +11,10 @@ import {
 } from "../lib/format";
 import type { VideoRow } from "../lib/youtube";
 
+export const videoKey = (row: VideoRow) => row.videoId;
+
 /**
- * The column shelf. Both tools pick from here, so a change to how a duration
+ * The column shelf. Every video table picks from here, so a change to how a duration
  * or a count reads happens once. Each column pairs the display cell with the
  * raw value it sorts on.
  */

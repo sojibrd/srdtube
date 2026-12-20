@@ -46,6 +46,7 @@ scoped, আর সব মান `--t-table-*` থেকে পড়ে।
 | Nav | `tab` `row` |
 | **Brand** | **`brand`** — হেডারের wordmark, যেটা হোম লিংকও |
 | **Input** | **`input`** — recessed well যাতে ইউজার মান বসায় |
+| **Slider** | **`slider`** (range input) + **`slider-scale`** (নিচের ধাপের নাম) |
 | **Table** | **`data-table`** (scoped raw elements) + **`sort-head`** |
 
 ### State attributes
@@ -60,15 +61,16 @@ scoped, আর সব মান `--t-table-*` থেকে পড়ে।
 ## টোকেন গ্রুপ (`app/themes/control-room.css`)
 
 Type · Motion · App · Text · Depth · Surfaces · Seams · Controls · Chips ·
-Callouts · Tabs · Scrollbars · **Inputs** · **Links** · **Data table**।
+Callouts · Tabs · Scrollbars · **Inputs** · **Slider** · **Links** · **Data table**।
 
-srdtube-এ নতুন যোগ হওয়া গ্রুপ তিনটি:
+srdtube-এ নতুন যোগ হওয়া গ্রুপ:
 
 - `--t-input-*` — bg, border (+hover/focus), radius, shadow (+focus), fg,
   placeholder, family, size, padding, `--t-input-picker-filter`
   (ব্রাউজারের ক্যালেন্ডার আইকন কালো আসে; ফিল্টারে readout ইঙ্কে টানা হয়)।
   `select.input`-এর জন্য `--t-select-arrow` (SVG data URI) — প্ল্যাটফর্মের
   নিজের তীর চাপা দিয়ে থিমের তীর বসে।
+- `--t-slider-*` — `track-*` আর `thumb-*`: মাপ, bg, border, radius, shadow।
 - `--t-link-*` — `fg`, `fg-hover`।
 - `--t-brand-hover-opacity` — wordmark hover-এ কতটা ম্লান হবে।
 - `--t-table-*` — size, fg, head bg/rule, row rule, row hover, padding;
