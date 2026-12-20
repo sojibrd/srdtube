@@ -16,10 +16,30 @@ const oneToTen = (unit: number) =>
 export const LIMITS = [0, ...oneToTen(MILLION)];
 
 /**
- * Views go on to 1B–10B. Subscribers and likes do not: no channel and no
- * video is anywhere near a billion, so those stops could only empty the table.
+ * Views go on to 50M, 100M, 500M, then 1B to 10B. Subscribers and likes do
+ * not: no channel and no video is anywhere near a billion, so those stops
+ * could only empty the table.
  */
-export const VIEW_LIMITS = [...LIMITS, ...oneToTen(BILLION)];
+export const VIEW_LIMITS = [
+  ...LIMITS,
+  50 * MILLION,
+  100 * MILLION,
+  500 * MILLION,
+  ...oneToTen(BILLION),
+];
+
+/**
+ * The stops written out under the slider; all of them would not fit. 100M is
+ * left out on purpose: on a phone it runs into 10M and reads "10M100M".
+ */
+export const NAMED_LIMITS = new Set([
+  0,
+  5 * MILLION,
+  10 * MILLION,
+  BILLION,
+  5 * BILLION,
+  10 * BILLION,
+]);
 
 export function formatLimit(limit: number): string {
   if (limit === 0) return "Any";

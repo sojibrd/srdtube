@@ -218,7 +218,7 @@
   --t-slider-thumb-border-width: 1px;
   --t-slider-thumb-radius: 3px;
   --t-slider-thumb-shadow: var(--key-shadow);
-  /* Tighter than a label: up to 21 marks share one row. */
+  /* Tighter than a label: up to 24 marks share one row. */
   --t-slider-scale-tracking: 0;
 
   /* --- Brand ------------------------------------------------------------ */

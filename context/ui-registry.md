@@ -62,8 +62,9 @@ Playlist-এ কিছু নয় (playlist-এর নিজের ক্র�
 ## `LimitSlider` — `app/components/LimitSlider.tsx`
 
 কমপক্ষে কত, তার range slider। ধাপ `lib/limits.ts`-এ: `LIMITS` = Any, 1M–10M
-(subscriber, like), `VIEW_LIMITS` = তার পরে 1B–10B-ও (view; `limits` prop দিয়ে)।
-নাম লেখা থাকে প্রতি ৫ম ধাপে, বাকিগুলোয় ফোঁটা — সব লিখলে মোবাইলে জড়িয়ে যায়।
+(subscriber, like), `VIEW_LIMITS` = তার পরে 50M, 100M, 500M, 1B–10B (view; `limits`
+prop দিয়ে)। নাম লেখা থাকে শুধু `NAMED_LIMITS`-এর ধাপে, বাকিগুলোয় ফোঁটা; `lg`-এর
+ছোট পর্দায় ফোঁটা লুকানো, নইলে নামের সাথে জড়িয়ে যায়।
 role class `.slider` আর `.slider-scale`।
 
 ## `channelColumns(onPick)` — `app/components/channelColumns.tsx`

@@ -554,8 +554,8 @@ body {
   }
 
   /* Each mark is as wide as the thumb, so it sits under the stop it names.
-     The row takes the slider's width and never sets it: twenty-one marks add
-     up to more than a small phone has. */
+     The row takes the slider's width and never sets it: two dozen marks add up
+     to more than a small phone has. */
   .slider-scale {
     contain: inline-size;
     display: flex;
