@@ -6,7 +6,7 @@
 
 | রুট | টুল | ইনপুট |
 |---|---|---|
-| `/` | Video Search | keyword + upload date range |
+| `/` | Video Search | optional keyword + upload date range; view ও like limit |
 | `/playlist` | Playlist | playlist URL বা bare id |
 | `/channels` | Channels | keyword; subscriber limit |
 | `/categories` | Categories | category বা sub category-তে ক্লিক; subscriber, view আর like limit |
@@ -41,7 +41,7 @@ app/
     useResults.ts       paged results state — সব টুলেই এক
     useChannelVideos.ts বাছা channel আর তার upload করা ভিডিও
     topics.ts           ৭টা category, ৫৫টা sub category আর তাদের id
-    limits.ts           limit-এর ধাপ (like 1M–10M, subscriber 100M, view 10B) আর filter-এর নিয়ম
+    limits.ts           limit-এর ধাপ (like 1M–10M, subscriber 100M, view/search-like 100B) আর filter-এর নিয়ম
   components/
     NavTabs, ApiKeyField, ResultsPanel, ResultsTable, videoColumns
     SearchView, PlaylistView, ChannelsView, CategoriesView

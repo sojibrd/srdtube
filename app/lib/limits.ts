@@ -25,9 +25,8 @@ export const SUBSCRIBER_LIMITS = [
 ];
 
 /**
- * Views go on to 50M, 100M, 500M, then 1B to 10B. Likes stay at 1M to 10M:
- * no video is anywhere near a billion, so those stops could only empty the
- * table.
+ * Views (and Video Search likes) go on to 50M, 100M, 500M, 1B–10B, 50B,
+ * 100B. Category likes stay at 1M to 10M.
  */
 export const VIEW_LIMITS = [
   ...LIMITS,
@@ -35,6 +34,8 @@ export const VIEW_LIMITS = [
   100 * MILLION,
   500 * MILLION,
   ...oneToTen(BILLION),
+  50 * BILLION,
+  100 * BILLION,
 ];
 
 /**
@@ -49,6 +50,7 @@ export const NAMED_LIMITS = new Set([
   BILLION,
   5 * BILLION,
   10 * BILLION,
+  100 * BILLION,
 ]);
 
 /** Subscriber stops written out under the slider (indices 0, 5, 10, 14, 19). */

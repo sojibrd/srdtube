@@ -1,9 +1,11 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import ApiKeyField from "./ApiKeyField";
+import LimitSlider from "./LimitSlider";
 import ResultsPanel from "./ResultsPanel";
 import { VIDEO_COLUMNS, videoKey } from "./videoColumns";
+import { reaches, uniqueBy, VIEW_LIMITS } from "../lib/limits";
 import { useApiKey } from "../lib/useApiKey";
 import { useResults } from "../lib/useResults";
 import {
@@ -22,6 +24,8 @@ export default function SearchView() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [order, setOrder] = useState<SearchOrder>("relevance");
+  const [minViews, setMinViews] = useState(0);
+  const [minLikes, setMinLikes] = useState(0);
 
   // The submitted values, frozen at submit time. Typing in the form after a
   // search must not change what "Load more" asks for.
@@ -47,10 +51,13 @@ export default function SearchView() {
   );
 
   const results = useResults(fetchPage);
+  const loaded = useMemo(() => uniqueBy(results.rows, videoKey), [results.rows]);
+  const rows = loaded.filter(
+    (row) => reaches(row.views, minViews) && reaches(row.likes, minLikes)
+  );
 
   const onSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    if (!query.trim()) return;
 
     submitted.current = {
       query: query.trim(),
@@ -74,7 +81,7 @@ export default function SearchView() {
               id="query"
               type="text"
               className="input"
-              placeholder="Keywords"
+              placeholder="Keywords (optional)"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
@@ -135,13 +142,32 @@ export default function SearchView() {
               onChange={(event) => setTo(event.target.value)}
             />
           </div>
+
+          <LimitSlider
+            label="Views"
+            value={minViews}
+            limits={VIEW_LIMITS}
+            onChange={setMinViews}
+          />
+
+          <LimitSlider
+            label="Likes"
+            value={minLikes}
+            limits={VIEW_LIMITS}
+            onChange={setMinLikes}
+          />
         </div>
+
+        <p className="t-caption">
+          Limits filter the videos already loaded — YouTube cannot search by
+          views or likes.
+        </p>
 
         <div className="flex items-center gap-3">
           <button
             type="submit"
             className="control control--primary px-4 py-2"
-            disabled={!query.trim() || results.status === "loading"}
+            disabled={results.status === "loading"}
           >
             Search
           </button>
@@ -151,8 +177,9 @@ export default function SearchView() {
 
       <ResultsPanel
         columns={VIDEO_COLUMNS}
-        rows={results.rows}
+        rows={rows}
         rowKey={videoKey}
+        loadedCount={loaded.length}
         status={results.status}
         error={results.error}
         totalResults={results.totalResults}
