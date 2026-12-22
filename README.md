@@ -5,7 +5,7 @@ opening them one by one. srdtube searches videos by keyword and upload-date
 range, or loads a whole playlist, and lets you sort the results by length,
 upload date, views, likes or comments. It also finds channels, by keyword or by
 category, and cuts a list down to at least 1M–100M subscribers, 1M–1B views,
-and up to 1M likes in Video Search (1M–10M in Categories). It runs entirely in the browser: a
+and 100K–10M likes in Video Search (1M–10M in Categories). It runs entirely in the browser: a
 Next.js 16 static export with no server, calling the YouTube Data API directly.
 A search costs 100 of the 10,000 daily quota units, so results load on demand
 with "Load 50 more" instead of in a loop, and users can paste their own API

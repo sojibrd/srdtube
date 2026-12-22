@@ -36,8 +36,12 @@ export const VIEW_LIMITS = [
   BILLION,
 ];
 
-/** Search likes go from 100K to 1M in steps of 100K. */
-export const LIKE_LIMITS = [0, ...oneToTen(100 * THOUSAND)];
+/** Search likes go from 100K to 1M in 100K steps, then 2M to 10M in 1M steps. */
+export const LIKE_LIMITS = [
+  0,
+  ...oneToTen(100 * THOUSAND),
+  ...oneToTen(MILLION).slice(1),
+];
 
 /**
  * The stops written out under the slider; all of them would not fit. 100M is
@@ -51,8 +55,14 @@ export const NAMED_LIMITS = new Set([
   BILLION,
 ]);
 
-/** Like stops written out under the slider (indices 0, 5, 10). */
-export const LIKE_NAMED_LIMITS = new Set([0, 500 * THOUSAND, MILLION]);
+/** Like stops written out under the slider (indices 0, 5, 10, 14, 19). */
+export const LIKE_NAMED_LIMITS = new Set([
+  0,
+  500 * THOUSAND,
+  MILLION,
+  5 * MILLION,
+  10 * MILLION,
+]);
 
 /** Subscriber stops written out under the slider (indices 0, 5, 10, 14, 19). */
 export const SUBSCRIBER_NAMED_LIMITS = new Set([
