@@ -5,7 +5,13 @@ import ApiKeyField from "./ApiKeyField";
 import LimitSlider from "./LimitSlider";
 import ResultsPanel from "./ResultsPanel";
 import { VIDEO_COLUMNS, videoKey } from "./videoColumns";
-import { reaches, uniqueBy, VIEW_LIMITS } from "../lib/limits";
+import {
+  LIKE_LIMITS,
+  LIKE_NAMED_LIMITS,
+  reaches,
+  uniqueBy,
+  VIEW_LIMITS,
+} from "../lib/limits";
 import { useApiKey } from "../lib/useApiKey";
 import { useResults } from "../lib/useResults";
 import {
@@ -153,7 +159,8 @@ export default function SearchView() {
           <LimitSlider
             label="Likes"
             value={minLikes}
-            limits={VIEW_LIMITS}
+            limits={LIKE_LIMITS}
+            namedLimits={LIKE_NAMED_LIMITS}
             onChange={setMinLikes}
           />
         </div>

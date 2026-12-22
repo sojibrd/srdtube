@@ -6,6 +6,7 @@
  * subscribers, views or likes, so "at least 1M" always means "of these rows".
  */
 
+const THOUSAND = 1_000;
 const MILLION = 1_000_000;
 const BILLION = 1_000_000_000;
 
@@ -25,18 +26,18 @@ export const SUBSCRIBER_LIMITS = [
 ];
 
 /**
- * Views (and Video Search likes) go on to 50M, 100M, 500M, 1B–10B, 50B,
- * 100B. Category likes stay at 1M to 10M.
+ * Views go on to 50M, 100M, 500M, 1B. Category likes stay at 1M to 10M.
  */
 export const VIEW_LIMITS = [
   ...LIMITS,
   50 * MILLION,
   100 * MILLION,
   500 * MILLION,
-  ...oneToTen(BILLION),
-  50 * BILLION,
-  100 * BILLION,
+  BILLION,
 ];
+
+/** Search likes go from 100K to 1M in steps of 100K. */
+export const LIKE_LIMITS = [0, ...oneToTen(100 * THOUSAND)];
 
 /**
  * The stops written out under the slider; all of them would not fit. 100M is
@@ -48,10 +49,10 @@ export const NAMED_LIMITS = new Set([
   5 * MILLION,
   10 * MILLION,
   BILLION,
-  5 * BILLION,
-  10 * BILLION,
-  100 * BILLION,
 ]);
+
+/** Like stops written out under the slider (indices 0, 5, 10). */
+export const LIKE_NAMED_LIMITS = new Set([0, 500 * THOUSAND, MILLION]);
 
 /** Subscriber stops written out under the slider (indices 0, 5, 10, 14, 19). */
 export const SUBSCRIBER_NAMED_LIMITS = new Set([
@@ -64,7 +65,9 @@ export const SUBSCRIBER_NAMED_LIMITS = new Set([
 
 export function formatLimit(limit: number): string {
   if (limit === 0) return "Any";
-  return limit >= BILLION ? `${limit / BILLION}B` : `${limit / MILLION}M`;
+  if (limit >= BILLION) return `${limit / BILLION}B`;
+  if (limit >= MILLION) return `${limit / MILLION}M`;
+  return `${limit / THOUSAND}K`;
 }
 
 /**
