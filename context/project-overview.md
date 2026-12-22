@@ -41,7 +41,7 @@ app/
     useResults.ts       paged results state — সব টুলেই এক
     useChannelVideos.ts বাছা channel আর তার upload করা ভিডিও
     topics.ts           ৭টা category, ৫৫টা sub category আর তাদের id
-    limits.ts           limit-এর ধাপ (1M–10M, view-এ 10B পর্যন্ত) আর filter-এর নিয়ম
+    limits.ts           limit-এর ধাপ (like 1M–10M, subscriber 100M, view 10B) আর filter-এর নিয়ম
   components/
     NavTabs, ApiKeyField, ResultsPanel, ResultsTable, videoColumns
     SearchView, PlaylistView, ChannelsView, CategoriesView

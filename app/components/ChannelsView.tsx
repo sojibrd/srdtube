@@ -6,7 +6,12 @@ import { channelColumns, channelKey } from "./channelColumns";
 import ChannelVideos from "./ChannelVideos";
 import LimitSlider from "./LimitSlider";
 import ResultsPanel from "./ResultsPanel";
-import { reaches, uniqueBy } from "../lib/limits";
+import {
+  reaches,
+  SUBSCRIBER_LIMITS,
+  SUBSCRIBER_NAMED_LIMITS,
+  uniqueBy,
+} from "../lib/limits";
 import { useApiKey } from "../lib/useApiKey";
 import { useChannelVideos } from "../lib/useChannelVideos";
 import { useResults } from "../lib/useResults";
@@ -76,6 +81,8 @@ export default function ChannelsView() {
             <LimitSlider
               label="Subscribers"
               value={minSubscribers}
+              limits={SUBSCRIBER_LIMITS}
+              namedLimits={SUBSCRIBER_NAMED_LIMITS}
               onChange={setMinSubscribers}
             />
             <p className="t-caption">

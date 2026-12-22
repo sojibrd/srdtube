@@ -16,9 +16,18 @@ const oneToTen = (unit: number) =>
 export const LIMITS = [0, ...oneToTen(MILLION)];
 
 /**
- * Views go on to 50M, 100M, 500M, then 1B to 10B. Subscribers and likes do
- * not: no channel and no video is anywhere near a billion, so those stops
- * could only empty the table.
+ * Subscribers go on to 100M in steps of 10M. There are plenty of channels
+ * between 10M and 100M, while none reach a billion.
+ */
+export const SUBSCRIBER_LIMITS = [
+  ...LIMITS,
+  ...Array.from({ length: 9 }, (_, index) => (index + 2) * 10 * MILLION),
+];
+
+/**
+ * Views go on to 50M, 100M, 500M, then 1B to 10B. Likes stay at 1M to 10M:
+ * no video is anywhere near a billion, so those stops could only empty the
+ * table.
  */
 export const VIEW_LIMITS = [
   ...LIMITS,
@@ -30,7 +39,8 @@ export const VIEW_LIMITS = [
 
 /**
  * The stops written out under the slider; all of them would not fit. 100M is
- * left out on purpose: on a phone it runs into 10M and reads "10M100M".
+ * left out on purpose for views: on a phone it runs into 10M and reads
+ * "10M100M".
  */
 export const NAMED_LIMITS = new Set([
   0,
@@ -39,6 +49,15 @@ export const NAMED_LIMITS = new Set([
   BILLION,
   5 * BILLION,
   10 * BILLION,
+]);
+
+/** Subscriber stops written out under the slider (indices 0, 5, 10, 14, 19). */
+export const SUBSCRIBER_NAMED_LIMITS = new Set([
+  0,
+  5 * MILLION,
+  10 * MILLION,
+  50 * MILLION,
+  100 * MILLION,
 ]);
 
 export function formatLimit(limit: number): string {

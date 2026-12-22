@@ -14,11 +14,13 @@ export default function LimitSlider({
   label,
   value,
   limits = LIMITS,
+  namedLimits = NAMED_LIMITS,
   onChange,
 }: {
   label: string;
   value: number;
   limits?: number[];
+  namedLimits?: ReadonlySet<number>;
   onChange: (limit: number) => void;
 }) {
   const id = useId();
@@ -47,7 +49,7 @@ export default function LimitSlider({
       />
       <div className="slider-scale t-label" aria-hidden="true">
         {limits.map((limit) =>
-          NAMED_LIMITS.has(limit) ? (
+          namedLimits.has(limit) ? (
             <span key={limit}>{formatLimit(limit)}</span>
           ) : (
             <span key={limit} className="max-lg:invisible">
